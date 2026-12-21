@@ -19,4 +19,4 @@ jobs:
         \ \\\n  -e CVEARITY_API_URL=\"${{ github.event.client_payload.api_url }}\"\
         \ \\\n  -e CVEARITY_UPLOAD_TOKEN=\"${{ github.event.client_payload.upload_token\
         \ }}\" \\\n  -e SCAN_ID=\"${{ github.event.client_payload.scan_id || '0' }}\"\
-        \ \\\n  -e TARGET_PATH=\"/app/workspace\" \\\n  zyltra/cvescanner:latest"
+        \ \\\n  -e TARGET_PATH=\"/app/workspace\" \\\n  zyltratech/sbom-engine:latest"
