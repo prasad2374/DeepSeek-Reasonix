@@ -1,13 +1,15 @@
 name: XBOM Security & PQC Scan
 
 on:
-  pull_request:
+  push:
+    branches:
+      - "main-v2"
   workflow_dispatch:
     inputs:
       scan_id:
         description: "Control Plane Scan ID"
         required: false
-        default: "ci-74125842c0a2"
+        default: "ci-add97edd037f"
       scan_jwt_token:
         description: "Short-lived Scan Callback JWT"
         required: false
@@ -24,6 +26,10 @@ on:
         description: "Include all repository files as file components (true/false)"
         required: false
         default: "true"
+      enrich_licenses:
+        description: "Enrich third-party SPDX licenses via deps.dev and pub.dev"
+        required: false
+        default: "true"
 
 permissions:
   contents: read
@@ -33,11 +39,12 @@ jobs:
     name: Run SBOM Engine & CBOM Engine
     runs-on: ubuntu-latest
     env:
-      SCAN_ID: ${{ github.event.inputs.scan_id || 'ci-74125842c0a2' }}
-      SCAN_JWT_TOKEN: ${{ github.event.inputs.scan_jwt_token || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ4Ym9tLWdpdGh1Yi1hY3Rpb25zIiwic2Nhbl9pZCI6ImNpLTc0MTI1ODQyYzBhMiIsInNjYW5fdHlwZSI6InJlcG9zaXRvcnkiLCJ0YXJnZXQiOiJwcmFzYWQyMzc0L0RlZXBTZWVrLVJlYXNvbml4IiwiaWF0IjoxNzk3OTM0NzMxLCJleHAiOjE3OTc5MzgzNjF9.Z0lQS6etuA6LqgSyzEKKfiUB2jQakyOfWBmsW7WiSU4' }}
+      SCAN_ID: ${{ github.event.inputs.scan_id || 'ci-add97edd037f' }}
+      SCAN_JWT_TOKEN: ${{ github.event.inputs.scan_jwt_token || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ4Ym9tLWdpdGh1Yi1hY3Rpb25zIiwic2Nhbl9pZCI6ImNpLWFkZDk3ZWRkMDM3ZiIsInNjYW5fdHlwZSI6InJlcG9zaXRvcnkiLCJ0YXJnZXQiOiJwcmFzYWQyMzc0L0RlZXBTZWVrLVJlYXNvbml4IiwiaWF0IjoxNzk3OTM2ODE2LCJleHAiOjE3OTgwMjMyNDZ9.vIadszNJ4zshUtCEr41TP-jzzu-Fv7ZIsHn9MGquyYo' }}
       WEBHOOK_URL: ${{ github.event.inputs.callback_url || 'https://herbier-henriette-foliiferous.ngrok-free.dev/api/v1/ci/webhook' }}
       PQC_POLICY: ${{ github.event.inputs.pqc_policy || 'nist-pqc' }}
       INCLUDE_ALL_FILES: ${{ github.event.inputs.include_all_files || 'true' }}
+      ENRICH_LICENSES: ${{ github.event.inputs.enrich_licenses || 'true' }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -51,7 +58,10 @@ jobs:
         run: |
           EXTRA_SBOM_FLAGS=""
           if [ "$INCLUDE_ALL_FILES" = "true" ]; then
-            EXTRA_SBOM_FLAGS="--include-all-files"
+            EXTRA_SBOM_FLAGS="$EXTRA_SBOM_FLAGS --include-all-files"
+          fi
+          if [ "$ENRICH_LICENSES" = "true" ]; then
+            EXTRA_SBOM_FLAGS="$EXTRA_SBOM_FLAGS --enrich-licenses"
           fi
           docker run --rm --user $(id -u):$(id -g) \
             -v "${{ github.workspace }}:/workspace:ro" \
